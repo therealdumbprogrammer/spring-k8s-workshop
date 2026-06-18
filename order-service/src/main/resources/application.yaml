@@ -1,6 +1,12 @@
 spring:
   application:
     name: order-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ordersdb}
+    username: ${SPRING_DATASOURCE_USERNAME:orders}
+    password: ${SPRING_DATASOURCE_PASSWORD:orders}
+  flyway:
+    enabled: true
 
 management:
   endpoints:

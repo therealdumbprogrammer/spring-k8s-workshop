@@ -4,3 +4,4 @@ metadata:
   name: order-svc-config
 data:
   APP_MESSAGE: "K8S Demo application!!!"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://order-postgres.poc.svc.cluster.local:5432/ordersdb"
