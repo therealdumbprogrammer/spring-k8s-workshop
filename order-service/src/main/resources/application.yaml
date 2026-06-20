@@ -7,6 +7,15 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:orders}
   flyway:
     enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: redis
+    redis:
+      key-prefix: "ord:"
+      use-key-prefix: true
 
 management:
   endpoints:

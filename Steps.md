@@ -35,6 +35,31 @@ kubectl apply -f httproutes.yaml
 kubectl get httproute
 kubectl describe httproute app-routes
 ```
-7. Testing E-2-E
+7. Deploying Redis Cache
+```sh
+kubectl create namespace redis
+
+kubectl apply -n redis -f shared/redis/redis-deployment.yaml
+
+kubectl get pods -n redis -l app=redis
+kubectl get svc -n redis redis
+
+kubectl wait -n redis --for=condition=available deployment/redis --timeout=120s
+```
+
+8. Validating Redis Cache
+```sh
+kubectl get pods -n redis -l app=redis
+
+# Exec into it
+kubectl exec -it -n redis <pod-name> -- redis-cli
+
+KEYS *              # List all keys
+```
+9. Connecting to Postgres
+```sh
+kubectl exec -it -n poc order-postgres-0 -- psql -U orders -d ordersdb
+```
+10. Testing E-2-E
 
 ---------------------
