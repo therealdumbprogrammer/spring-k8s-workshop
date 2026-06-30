@@ -7,3 +7,4 @@ data:
   SPRING_DATASOURCE_URL: "jdbc:postgresql://order-postgres.poc.svc.cluster.local:5432/ordersdb"
   REDIS_HOST: "redis.redis.svc.cluster.local"
   REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP: "kafka-0.kafka.kafka.svc.cluster.local:9092"

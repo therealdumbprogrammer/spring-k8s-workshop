@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: notification-service
+  kafka:
+    bootstrap-servers: kafka-0.kafka.kafka.svc.cluster.local:9092
+    consumer:
+      group-id: notification-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

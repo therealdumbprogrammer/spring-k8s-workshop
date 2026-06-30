@@ -12,6 +12,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
@@ -43,6 +44,8 @@ public class OrderServiceApplication {
         private final InventoryClient inventoryClient;
         private final OrderRepository orderRepository;
 
+        private final KafkaTemplate<String, String> kafkaTemplate;
+
         @Value("${app.message}")
         private String message;
 
@@ -52,9 +55,10 @@ public class OrderServiceApplication {
         @Value("${POD_NAME:local}")
         private String podName;
 
-        OrderController(InventoryClient inventoryClient, OrderRepository orderRepository) {
+        OrderController(InventoryClient inventoryClient, OrderRepository orderRepository, KafkaTemplate<String, String> kafkaTemplate) {
             this.inventoryClient = inventoryClient;
             this.orderRepository = orderRepository;
+            this.kafkaTemplate = kafkaTemplate;
         }
 
         @GetMapping
@@ -86,6 +90,8 @@ public class OrderServiceApplication {
         @PostMapping
         public Order createOrder(@RequestBody OrderRequest orderRequest) {
             log.info("Creating order {}", orderRequest);
+
+            kafkaTemplate.send("order-topic", "New order placed: " + orderRequest.orderId);
 
             return orderRepository.save(orderRequest);
         }

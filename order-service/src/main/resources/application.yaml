@@ -16,6 +16,13 @@ spring:
     redis:
       key-prefix: "ord:"
       use-key-prefix: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
 
 management:
   endpoints:

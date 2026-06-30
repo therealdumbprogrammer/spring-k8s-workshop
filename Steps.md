@@ -56,10 +56,74 @@ kubectl exec -it -n redis <pod-name> -- redis-cli
 
 KEYS *              # List all keys
 ```
-9. Connecting to Postgres
+9. Deploying Kafka Broker
+```sh
+kubectl create namespace kafka
+
+kubectl apply -n kafka -f shared/kafka/kafka-deployment.yaml
+
+kubectl get pods -n kafka -l app=kafka
+kubectl get svc -n kafka kafka
+kubectl get pvc -n kafka
+
+kubectl wait -n kafka --for=condition=ready pod/kafka-0 --timeout=180s
+```
+
+10. Validating Kafka Broker
+```sh
+kubectl logs -n kafka kafka-0 --tail=100
+
+kubectl exec -n kafka kafka-0 -- /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --list
+
+kubectl exec -n kafka kafka-0 -- /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --create \
+  --topic order-topic \
+  --partitions 1 \
+  --replication-factor 1
+
+kubectl exec -n kafka kafka-0 -- /opt/kafka/bin/kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --describe \
+  --topic order-topic
+```
+
+11. Connecting to Postgres
 ```sh
 kubectl exec -it -n poc order-postgres-0 -- psql -U orders -d ordersdb
 ```
-10. Testing E-2-E
+12. Testing E-2-E
+```sh
+kubectl get deployments order-svc notification-service
+
+kubectl wait --for=condition=available deployment/order-svc --timeout=120s
+kubectl wait --for=condition=available deployment/notification-service --timeout=120s
+```
+
+Check order service logs:
+```sh
+kubectl logs deployment/order-svc --tail=100
+kubectl logs deployment/order-svc -f
+```
+
+Check notification service logs:
+```sh
+kubectl logs deployment/notification-service --tail=100
+kubectl logs deployment/notification-service -f
+```
+
+Post an order through the order service:
+```sh
+curl -i -X POST http://localhost:80/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"order-123","quantity":2}'
+```
+
+Verify the order was saved:
+```sh
+curl -i http://localhost:80/api/orders/order-123
+```
 
 ---------------------
